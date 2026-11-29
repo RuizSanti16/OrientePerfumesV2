@@ -125,6 +125,28 @@ try {
             $pdo->beginTransaction();
 
             /* Actualizar descripción del producto base */
+            /* Genero y momento de uso.
+
+               Se comprueban contra una lista cerrada: son etiquetas
+               que la ficha pinta con su icono y su color, y aceptar
+               texto libre acabaria con "Unisex", "unisex" y "UNISEX"
+               conviviendo, que es justo lo que impide agruparlos o
+               filtrar por ellos mas adelante. Vacio significa sin
+               especificar y no se muestra nada. */
+            $generosOk  = ['hombre', 'mujer', 'unisex'];
+            $momentosOk = ['dia', 'noche', 'ambos'];
+
+            if (array_key_exists('genero', $b)) {
+                $v = strtolower(trim((string) $b['genero']));
+                $pdo->prepare("UPDATE tbl_productos SET genero=:g WHERE id_producto=:id")
+                    ->execute([':g' => in_array($v, $generosOk, true) ? $v : null, ':id' => $id]);
+            }
+            if (array_key_exists('momento_uso', $b)) {
+                $v = strtolower(trim((string) $b['momento_uso']));
+                $pdo->prepare("UPDATE tbl_productos SET momento_uso=:m WHERE id_producto=:id")
+                    ->execute([':m' => in_array($v, $momentosOk, true) ? $v : null, ':id' => $id]);
+            }
+
             if (isset($b['descripcion'])) {
                 $pdo->prepare("UPDATE tbl_productos SET descripcion=:d WHERE id_producto=:id")
                     ->execute([':d'=>$b['descripcion'],':id'=>$id]);

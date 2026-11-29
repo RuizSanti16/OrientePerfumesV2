@@ -34,6 +34,10 @@ export default function ProductoDetalle() {
 
   /* Form state */
   const [descripcion, setDescripcion] = useState('');
+  /* Para quien es y cuando se lleva: dos datos que cualquiera mira
+     antes de comprar una fragancia y que no estaban en ninguna parte. */
+  const [genero, setGenero] = useState('');
+  const [momentoUso, setMomentoUso] = useState('');
   const [imagenes,    setImagenes]    = useState([]);
   const [notas,       setNotas]       = useState({ salida:[], corazon:[], fondo:[] });
   const [dupes,       setDupes]       = useState([]);
@@ -47,6 +51,8 @@ export default function ProductoDetalle() {
         const p = res.data;
         setProducto(p);
         setDescripcion(p.descripcion || '');
+        setGenero(p.genero || '');
+        setMomentoUso(p.momento_uso || '');
         setImagenes((p.imagenes || []).map(i => i.imagen));
         setNotas({
           salida:  (p.notas?.salida  || []).map(n => n.nota),
@@ -109,7 +115,7 @@ export default function ProductoDetalle() {
 
   async function guardar() {
     setGuardando(true);
-    const res = await productoDetalleAPI.guardar({ id_producto: id, descripcion, imagenes, notas, dupes });
+    const res = await productoDetalleAPI.guardar({ id_producto: id, descripcion, genero, momento_uso: momentoUso, imagenes, notas, dupes });
     setMsg(res.ok ? { ok: true, texto: 'Guardado correctamente' } : { ok: false, texto: 'Error: ' + res.mensaje });
     setGuardando(false);
     setTimeout(() => setMsg(null), 3000);
@@ -237,6 +243,51 @@ export default function ProductoDetalle() {
       <Card titulo="Descripción del Producto">
         <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={4}
           style={{ ...inp, resize:'vertical' }} placeholder="Describe el perfume, su historia, personalidad, ocasiones de uso..." />
+
+        {/* Para quién es y cuándo se lleva.
+
+            Dos datos que cualquiera mira antes de comprar una
+            fragancia. Se eligen de una lista en vez de escribirse,
+            porque la ficha los pinta con su icono y su color, y texto
+            libre acabaría con "Unisex", "unisex" y "UNISEX" a la vez. */}
+        <div className="adm-dupe-grid" style={{ display:'grid', gap:16, marginTop:18 }}>
+          {[
+            { etiqueta: 'Para quién es', valor: genero, set: setGenero, opciones: [
+              ['hombre', 'Hombre'], ['mujer', 'Mujer'], ['unisex', 'Unisex'],
+            ]},
+            { etiqueta: 'Cuándo usarlo', valor: momentoUso, set: setMomentoUso, opciones: [
+              ['dia', 'De día'], ['noche', 'De noche'], ['ambos', 'Día y noche'],
+            ]},
+          ].map(campo => (
+            <div key={campo.etiqueta}>
+              <div style={{ fontFamily:'Cinzel,serif', fontSize:9, letterSpacing:'0.15em', color:'#C9A84C', marginBottom:8 }}>
+                {campo.etiqueta.toUpperCase()}
+              </div>
+              <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
+                {campo.opciones.map(([valor, texto]) => {
+                  const activa = campo.valor === valor;
+                  return (
+                    <button key={valor}
+                      onClick={() => campo.set(activa ? '' : valor)}
+                      style={{
+                        background: activa ? 'rgba(201,168,76,0.14)' : 'transparent',
+                        border: `1px solid ${activa ? 'rgba(201,168,76,0.5)' : 'rgba(201,168,76,0.18)'}`,
+                        borderRadius: 18, padding: '7px 14px', cursor: 'pointer',
+                        color: activa ? '#C9A84C' : '#9A9180', fontSize: 12,
+                      }}>
+                      {texto}
+                    </button>
+                  );
+                })}
+              </div>
+              {!campo.valor && (
+                <div style={{ fontSize:10, color:'#5a5448', marginTop:6 }}>
+                  Sin elegir: no se muestra en la ficha
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </Card>
 
       {/* ── Galería ── */}

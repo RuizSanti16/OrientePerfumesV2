@@ -216,7 +216,17 @@ export default function Producto() {
             <div>
               {producto.marca && <div style={{ fontFamily:'Cinzel,serif', fontSize:11, letterSpacing:'0.2em', color:'#C9A84C', marginBottom:8 }}>{producto.marca.toUpperCase()}</div>}
               <h1 style={{ fontFamily:'Cormorant Garamond,serif', fontSize:'clamp(28px,4vw,42px)', color:'#E8DCC8', margin:'0 0 8px', fontWeight:400 }}>{producto.nombre}</h1>
-              {producto.nombre_categoria && <span style={{ fontSize:11, color:'#9A9180', fontFamily:'Cinzel,serif', letterSpacing:'0.1em', background:'rgba(201,168,76,0.08)', border:'1px solid rgba(201,168,76,0.15)', borderRadius:20, padding:'3px 12px' }}>{producto.nombre_categoria}</span>}
+              {/* Categoría, para quién es y cuándo llevarlo.
+
+                  Las tres en la misma fila, bajo el nombre: son lo
+                  primero que se mira al decidir si un perfume es para
+                  uno, antes incluso que el precio. Las que no estén
+                  cargadas simplemente no aparecen. */}
+              <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+                {producto.nombre_categoria && <span style={{ fontSize:11, color:'#9A9180', fontFamily:'Cinzel,serif', letterSpacing:'0.1em', background:'rgba(201,168,76,0.08)', border:'1px solid rgba(201,168,76,0.15)', borderRadius:20, padding:'3px 12px' }}>{producto.nombre_categoria}</span>}
+                <EtiquetaGenero valor={producto.genero} />
+                <EtiquetaMomento valor={producto.momento_uso} />
+              </div>
             </div>
 
             {/* Rating resumen */}
@@ -485,6 +495,61 @@ export default function Producto() {
 }
 
 /* ── Sub-componentes ── */
+/* Etiquetas de género y momento de uso.
+
+   Cada una con su color e icono, para que se distingan de un vistazo
+   de la categoría y entre sí. Sin valor cargado no se dibuja nada:
+   una etiqueta que dijera "sin especificar" ocuparía sitio para no
+   decir nada. */
+
+const PASTILLA = {
+  display: 'inline-flex', alignItems: 'center', gap: 5,
+  fontSize: 11, fontFamily: 'Cinzel,serif', letterSpacing: '0.1em',
+  borderRadius: 20, padding: '3px 12px',
+};
+
+const GENEROS = {
+  hombre: { texto: 'Hombre', color: '#7AA2B5' },
+  mujer:  { texto: 'Mujer',  color: '#D98FA8' },
+  unisex: { texto: 'Unisex', color: '#9AAB80' },
+};
+
+function EtiquetaGenero({ valor }) {
+  const g = GENEROS[String(valor || '').toLowerCase()];
+  if (!g) return null;
+  return (
+    <span style={{ ...PASTILLA, color: g.color, background: `${g.color}14`, border: `1px solid ${g.color}44` }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" width="11" height="11" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+      </svg>
+      {g.texto}
+    </span>
+  );
+}
+
+function EtiquetaMomento({ valor }) {
+  const v = String(valor || '').toLowerCase();
+  if (!['dia', 'noche', 'ambos'].includes(v)) return null;
+
+  const sol = <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4L7 17m10-10l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>;
+  const luna = <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>;
+
+  const cfg = {
+    dia:   { texto: 'De día',      color: '#D9C05A', icono: sol },
+    noche: { texto: 'De noche',    color: '#8E9BC4', icono: luna },
+    ambos: { texto: 'Día y noche', color: '#C9A84C', icono: <>{sol}</> },
+  }[v];
+
+  return (
+    <span style={{ ...PASTILLA, color: cfg.color, background: `${cfg.color}14`, border: `1px solid ${cfg.color}44` }}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" width="11" height="11" aria-hidden="true">
+        {cfg.icono}
+      </svg>
+      {cfg.texto}
+    </span>
+  );
+}
+
 function Stars({ valor, size = 16 }) {
   return (
     <div style={{ display:'flex', gap:2 }}>
